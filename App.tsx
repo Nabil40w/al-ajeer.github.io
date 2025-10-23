@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import type { Worker, JobRequest, DaySchedule, DateOverride, AppSettings, Client, ChatSession, Message, Review, JobListing, PortfolioItem, Admin } from './types';
 import { UserType, View, RequestStatus } from './types';
 import { MOCK_WORKERS, MOCK_REQUESTS, MOCK_EARNINGS, MOCK_APP_SETTINGS, MOCK_CLIENTS, MOCK_CHATS, MOCK_JOB_LISTINGS } from './data/mockData';
-import { BriefcaseIcon, CalendarIcon, CameraIcon, ChatBubbleIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, DashboardIcon, DocumentTextIcon, ImageIcon, MapIcon, MapPinIcon, MessageIcon, PhoneIcon, PlusCircleIcon, SearchIcon, SendIcon, SettingsIcon, StarIcon, TagIcon, ToolboxIcon, TrashIcon, UsersIcon, XCircleIcon } from './components/icons';
+import { BriefcaseIcon, CalendarIcon, CameraIcon, ChatBubbleIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, DashboardIcon, DocumentReportIcon, DocumentTextIcon, ImageIcon, MapIcon, MapPinIcon, MessageIcon, PhoneIcon, PlusCircleIcon, SearchIcon, SendIcon, SettingsIcon, StarIcon, TagIcon, ToolboxIcon, TrashIcon, UsersIcon, XCircleIcon } from './components/icons';
 
 // --- Helper Functions & UI Components ---
 
@@ -14,6 +14,9 @@ const getDayName = (dayIndex: number): DaySchedule['day'] => {
 };
 
 const getCurrencySymbol = (currency: string): string => {
+    if (currency.includes('دينار')) {
+        return 'د.ج';
+    }
     if (currency.includes('ريال')) {
         return 'ريال';
     }
@@ -228,11 +231,11 @@ const InteractiveMap: React.FC<{
     onPinClick: (worker: Worker) => void;
     onPinHover: (workerId: number | null) => void;
 }> = ({ workers, hoveredWorkerId, selectedWorker, onPinClick, onPinHover }) => {
-    // Bounding box for Saudi Arabia (approx)
-    const minLng = 34.0;
-    const maxLng = 56.0;
-    const minLat = 16.0;
-    const maxLat = 32.5;
+    // Bounding box for Algeria (approx)
+    const minLng = -8.68;
+    const maxLng = 12.0;
+    const minLat = 18.9;
+    const maxLat = 37.1;
 
     const getPosition = (coords: { lat: number; lng: number }) => {
         const x = ((coords.lng - minLng) / (maxLng - minLng)) * 100;
@@ -1184,7 +1187,7 @@ const ClientBookings: React.FC<{ requests: JobRequest[], workers: Worker[], onBa
                 <div className="flex-1 text-center sm:text-right">
                     <p className="font-bold text-gray-800">{worker.name} <span className="text-sm font-normal text-gray-500">({worker.profession})</span></p>
                     <p className="text-sm text-gray-600">{request.serviceDetails || "موعد محجوز"}</p>
-                    <p className="text-sm font-semibold text-teal-600 mt-1">{new Date(request.date).toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at {request.time}</p>
+                    <p className="text-sm font-semibold text-teal-600 mt-1">{new Date(request.date).toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at {request.time}</p>
                     <div className="mt-2 text-center sm:text-right">
                          {request.status === RequestStatus.PendingCompletion && (
                             <span className="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">
@@ -1327,7 +1330,7 @@ const BookingModal: React.FC<{ worker: Worker; client: Client; existingBookings:
             <div>
                  <div className="flex justify-between items-center mb-4">
                     <button onClick={() => changeMonth(-1)}><ChevronRightIcon className="w-6 h-6 text-gray-600" /></button>
-                    <h3 className="font-bold">{new Intl.DateTimeFormat('ar-SA', { month: 'long', year: 'numeric' }).format(currentDate)}</h3>
+                    <h3 className="font-bold">{new Intl.DateTimeFormat('ar-DZ', { month: 'long', year: 'numeric' }).format(currentDate)}</h3>
                     <button onClick={() => changeMonth(1)}><ChevronLeftIcon className="w-6 h-6 text-gray-600 rotate-180" /></button>
                 </div>
                 <div className="grid grid-cols-7 gap-1 text-center text-sm">
@@ -1364,7 +1367,7 @@ const BookingModal: React.FC<{ worker: Worker; client: Client; existingBookings:
                     {step === 2 && selectedDate && (
                         <div>
                             <button onClick={() => { setStep(1); setSelectedTime(null); }} className="text-sm text-teal-600 mb-4">&lt; تغيير اليوم</button>
-                             <p className="font-semibold mb-4 text-center">{selectedDate.toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                             <p className="font-semibold mb-4 text-center">{selectedDate.toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
                              <div className="grid grid-cols-3 gap-3">
                                 {availableSlots.length > 0 ? availableSlots.map(time => (
                                     <button 
@@ -1381,7 +1384,7 @@ const BookingModal: React.FC<{ worker: Worker; client: Client; existingBookings:
                             <p className="text-center mb-2">هل تؤكد حجزك مع</p>
                             <p className="text-center font-bold text-xl text-teal-700">{worker.name}</p>
                             <p className="text-center my-4 bg-gray-100 p-3 rounded-lg">
-                                 {selectedDate.toLocaleDateString('ar-SA', { weekday: 'long', day: 'numeric', month: 'long' })}
+                                 {selectedDate.toLocaleDateString('ar-DZ', { weekday: 'long', day: 'numeric', month: 'long' })}
                                  <br/>
                                  الساعة: <span className="font-bold">{selectedTime}</span>
                             </p>
@@ -1503,7 +1506,7 @@ const ClientBookingDetailModal: React.FC<{
                         </div>
                         <div>
                             <h4 className="font-semibold text-gray-700">الموعد</h4>
-                            <p className="text-gray-600">{new Date(request.date).toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} - الساعة {request.time}</p>
+                            <p className="text-gray-600">{new Date(request.date).toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} - الساعة {request.time}</p>
                         </div>
                         {request.finalCost !== undefined && (
                              <div>
@@ -1597,7 +1600,7 @@ const ServiceInvoice: React.FC<{
                         </div>
                         <div className="text-left">
                             <h3 className="text-lg font-semibold text-gray-800">فاتورة #{request.id}</h3>
-                            <p className="text-gray-500">تاريخ الإنجاز: {new Date(request.date).toLocaleDateString('ar-SA')}</p>
+                            <p className="text-gray-500">تاريخ الإنجاز: {new Date(request.date).toLocaleDateString('ar-DZ')}</p>
                         </div>
                     </div>
                     
@@ -1664,9 +1667,10 @@ const AdminDashboard: React.FC<{
     onUpdateSettings: (settings: AppSettings) => void,
     onUpdateProfessions: (professions: string[]) => void,
     onSelectUser: (user: Client | Worker) => void;
+    onViewInvoice: (request: JobRequest) => void;
     currencySymbol: string;
 }> = (props) => {
-    const { workers, requests, clients, settings, professions, onNavigate, onUpdateWorker, onUpdateClients, onUpdateRequests, onUpdateSettings, onUpdateProfessions, onSelectUser, currencySymbol } = props;
+    const { workers, requests, clients, settings, professions, onNavigate, onUpdateWorker, onUpdateClients, onUpdateRequests, onUpdateSettings, onUpdateProfessions, onSelectUser, onViewInvoice, currencySymbol } = props;
     const [adminView, setAdminView] = useState('overview');
     const [userManagementView, setUserManagementView] = useState('workers');
 
@@ -1736,6 +1740,8 @@ const AdminDashboard: React.FC<{
                 return <AdminManageClients clients={clients} onToggleSuspend={handleToggleSuspendClient} onDelete={handleDeleteClient} />;
             case 'requests':
                 return <AdminManageRequests requests={requests} workers={workers} clients={clients} onUpdateRequests={onUpdateRequests} onSelectUser={onSelectUser} currencySymbol={currencySymbol} />;
+            case 'financialLog':
+                return <AdminFinancialLog requests={requests} workers={workers} clients={clients} settings={settings} currencySymbol={currencySymbol} onViewInvoice={onViewInvoice} />;
             case 'professions':
                 return <AdminManageProfessions professions={professions} onUpdate={onUpdateProfessions} />;
             case 'settings':
@@ -1779,6 +1785,9 @@ const AdminDashboard: React.FC<{
                     </div>
                     <button onClick={() => setAdminView('requests')} className={`flex items-center gap-3 p-3 rounded-lg text-right ${adminView === 'requests' ? 'bg-teal-600' : 'hover:bg-gray-700'}`}>
                         <DocumentTextIcon /> إدارة الطلبات
+                    </button>
+                    <button onClick={() => setAdminView('financialLog')} className={`flex items-center gap-3 p-3 rounded-lg text-right ${adminView === 'financialLog' ? 'bg-teal-600' : 'hover:bg-gray-700'}`}>
+                        <DocumentReportIcon /> السجل المالي
                     </button>
                      <button onClick={() => setAdminView('professions')} className={`flex items-center gap-3 p-3 rounded-lg text-right ${adminView === 'professions' ? 'bg-teal-600' : 'hover:bg-gray-700'}`}>
                         <TagIcon /> إدارة المهن
@@ -2059,6 +2068,123 @@ const AdminManageRequests: React.FC<{
     );
 };
 
+const AdminFinancialLog: React.FC<{
+    requests: JobRequest[];
+    workers: Worker[];
+    clients: Client[];
+    settings: AppSettings;
+    currencySymbol: string;
+    onViewInvoice: (request: JobRequest) => void;
+}> = ({ requests, workers, clients, settings, currencySymbol, onViewInvoice }) => {
+    const [filterDate, setFilterDate] = useState('');
+    const [filterWorkerId, setFilterWorkerId] = useState('');
+
+    const completedTransactions = useMemo(() => {
+        return requests
+            .filter(r => r.status === RequestStatus.Completed && r.finalCost)
+            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }, [requests]);
+
+    const filteredTransactions = useMemo(() => {
+        return completedTransactions.filter(transaction => {
+            const dateMatch = !filterDate || transaction.date === filterDate;
+            const workerMatch = !filterWorkerId || transaction.workerId === parseInt(filterWorkerId);
+            return dateMatch && workerMatch;
+        });
+    }, [completedTransactions, filterDate, filterWorkerId]);
+
+    const totalCommission = useMemo(() => {
+        return filteredTransactions.reduce((acc, req) => acc + (req.finalCost! * (settings.commissionRate / 100)), 0);
+    }, [filteredTransactions, settings.commissionRate]);
+    
+    const getWorkerName = (id: number) => workers.find(w => w.id === id)?.name || 'غير معروف';
+    const getClientName = (id: number) => clients.find(c => c.id === id)?.name || 'غير معروف';
+
+    return (
+        <div>
+            <h2 className="text-3xl font-bold text-gray-800 mb-6">السجل المالي</h2>
+
+            <div className="bg-white rounded-lg shadow p-6 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label htmlFor="filter-date" className="block text-sm font-medium text-gray-700 mb-1">فلترة حسب التاريخ</label>
+                        <input
+                            type="date"
+                            id="filter-date"
+                            value={filterDate}
+                            onChange={e => setFilterDate(e.target.value)}
+                            className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                    </div>
+                    <div>
+                         <label htmlFor="filter-worker" className="block text-sm font-medium text-gray-700 mb-1">فلترة حسب الأجير</label>
+                         <select
+                            id="filter-worker"
+                            value={filterWorkerId}
+                            onChange={e => setFilterWorkerId(e.target.value)}
+                            className="w-full p-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                         >
+                            <option value="">كل الأجراء</option>
+                            {workers.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+                         </select>
+                    </div>
+                    <button
+                        onClick={() => { setFilterDate(''); setFilterWorkerId(''); }}
+                        className="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors h-10"
+                    >
+                        مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow p-6 mb-6">
+                <h3 className="text-gray-500 text-sm font-bold uppercase">إجمالي عمولة المنصة (للنتائج المعروضة)</h3>
+                <p className="text-3xl font-bold text-teal-600 mt-2">{totalCommission.toFixed(2)} <span className="text-lg font-normal">{currencySymbol}</span></p>
+            </div>
+            
+            <div className="bg-white rounded-lg shadow overflow-x-auto">
+                <table className="w-full text-sm text-right text-gray-500">
+                    <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                        <tr>
+                            <th scope="col" className="px-6 py-3">التاريخ</th>
+                            <th scope="col" className="px-6 py-3">الأجير</th>
+                            <th scope="col" className="px-6 py-3">العميل</th>
+                            <th scope="col" className="px-6 py-3">التكلفة النهائية</th>
+                            <th scope="col" className="px-6 py-3">عمولة المنصة</th>
+                            <th scope="col" className="px-6 py-3">الفاتورة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {filteredTransactions.map(req => {
+                            const commission = req.finalCost! * (settings.commissionRate / 100);
+                            return (
+                                <tr key={req.id} className="bg-white border-b hover:bg-gray-50">
+                                    <td className="px-6 py-4">{req.date}</td>
+                                    <td className="px-6 py-4 font-medium text-gray-900">{getWorkerName(req.workerId)}</td>
+                                    <td className="px-6 py-4">{getClientName(req.clientId)}</td>
+                                    <td className="px-6 py-4 font-semibold text-gray-800">{req.finalCost?.toFixed(2)} {currencySymbol}</td>
+                                    <td className="px-6 py-4 font-semibold text-green-600">{commission.toFixed(2)} {currencySymbol}</td>
+                                    <td className="px-6 py-4">
+                                        <button onClick={() => onViewInvoice(req)} className="font-medium text-blue-600 hover:underline">
+                                            عرض
+                                        </button>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                        {filteredTransactions.length === 0 && (
+                            <tr>
+                                <td colSpan={6} className="text-center py-8 text-gray-500">لا توجد معاملات تطابق الفلاتر المحددة.</td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+};
+
+
 const AdminSettings: React.FC<{ settings: AppSettings, onSave: (settings: AppSettings) => void }> = ({ settings, onSave }) => {
     const [localSettings, setLocalSettings] = useState(settings);
 
@@ -2236,7 +2362,7 @@ const ChatPage: React.FC<{ chatSession: ChatSession, currentUser: Client | Worke
                         <div key={msg.id} className={`flex ${isSender ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-xs md:max-w-md p-3 rounded-2xl ${isSender ? 'bg-teal-600 text-white rounded-br-lg' : 'bg-white text-gray-800 rounded-bl-lg'}`}>
                                 <p>{msg.text}</p>
-                                <p className={`text-xs mt-1 ${isSender ? 'text-teal-200' : 'text-gray-400'}`}>{new Date(msg.timestamp).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })}</p>
+                                <p className={`text-xs mt-1 ${isSender ? 'text-teal-200' : 'text-gray-400'}`}>{new Date(msg.timestamp).toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' })}</p>
                             </div>
                         </div>
                     );
@@ -2497,7 +2623,7 @@ const App: React.FC = () => {
                 isSuspended: false,
                 userType: UserType.Worker,
                 portfolio: [],
-                coordinates: { lat: 24.7136, lng: 46.6753 } // Default to Riyadh
+                coordinates: { lat: 36.775362, lng: 3.060188 } // Default to Algiers
             };
             setWorkers(prev => [...prev, newWorker]);
             setCurrentUser(newWorker);
@@ -2655,7 +2781,7 @@ const App: React.FC = () => {
                 const clientRequests = requests.filter(r => r.clientId === currentUser!.id);
                 return <ClientBookings requests={clientRequests} workers={workers} onBack={() => setView(View.ClientHome)} onSelectBooking={setViewingBookingDetail} />;
             case View.AdminDashboard:
-                return <AdminDashboard workers={workers} requests={requests} clients={clients} settings={appSettings} professions={professions} onNavigate={handleNavigate} onUpdateWorker={setWorkers} onUpdateClients={setClients} onUpdateRequests={setRequests} onUpdateSettings={setAppSettings} onUpdateProfessions={setProfessions} onSelectUser={setAdminSelectedUser} currencySymbol={currencySymbol} />;
+                return <AdminDashboard workers={workers} requests={requests} clients={clients} settings={appSettings} professions={professions} onNavigate={handleNavigate} onUpdateWorker={setWorkers} onUpdateClients={setClients} onUpdateRequests={setRequests} onUpdateSettings={setAppSettings} onUpdateProfessions={setProfessions} onSelectUser={setAdminSelectedUser} onViewInvoice={setViewingInvoice} currencySymbol={currencySymbol} />;
             case View.Chat:
                 const chat = chats.find(c => c.id === activeChatSessionId);
                 // FIX: Add type guard to ensure currentUser is a Client or Worker before rendering ChatPage.

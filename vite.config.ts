@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
     return {
+      base: '/al-ajeer/', // <-- هذا هو السطر المهم الذي تمت إضافته
       server: {
         port: 3000,
         host: '0.0.0.0',
